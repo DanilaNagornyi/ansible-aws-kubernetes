@@ -1,0 +1,39 @@
+---
+- name: Configure Ansible Control Server
+  hosts: ansible_control
+  become: true
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: true
+
+    - name: Install required packages
+      apt:
+        name:
+          - ansible
+          - python3-pip
+          - git
+          - unzip
+        state: present
+
+    - name: Install boto3 and botocore
+      pip:
+        name:
+          - boto3
+          - botocore
+        executable: pip3
+
+    - name: Create ansible project directory
+      file:
+        path: /home/ubuntu/ansible-project
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+
+    - name: Copy project files to Ansible server
+      copy:
+        src: ./
+        dest: /home/ubuntu/ansible-project/
+        owner: ubuntu
+        group: ubuntu

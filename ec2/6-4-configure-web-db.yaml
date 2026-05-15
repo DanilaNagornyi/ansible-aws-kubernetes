@@ -1,0 +1,66 @@
+---
+- name: Configure MySQL database server
+  hosts: database
+  become: true
+
+  vars_files:
+    - inventory/group_vars/aws.yaml
+
+  vars:
+    mysql_databases:
+      - name: "{{ db_name }}"
+
+    mysql_users:
+      - name: "{{ db_user }}"
+        host: "%"
+        password: "{{ db_password }}"
+        priv: "{{ db_name }}.*:ALL"
+
+    mysql_bind_address: "0.0.0.0"
+
+  roles:
+    - geerlingguy.mysql
+
+- name: Configure Java web server
+  hosts: web
+  become: true
+
+  vars_files:
+    - inventory/group_vars/aws.yaml
+
+  tasks:
+    - name: Install Java
+      apt:
+        name: openjdk-17-jre
+        state: present
+        update_cache: true
+
+    - name: Create app directory
+      file:
+        path: "{{ java_app_dir }}"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Copy Java application jar
+      copy:
+        src: "./build/libs/{{ java_app_jar }}"
+        dest: "{{ java_app_dir }}/{{ java_app_jar }}"
+        owner: ubuntu
+        group: ubuntu
+        mode: "0755"
+
+    - name: Stop old Java app if running
+      shell: "pkill -f '{{ java_app_jar }}' || true"
+      changed_when: false
+
+    - name: Start Java app
+      shell: >
+        nohup java
+        -jar {{ java_app_dir }}/{{ java_app_jar }}
+        --server.port=8080
+        --spring.datasource.url=jdbc:mysql://{{ hostvars[groups['database'][0]].inventory_hostname }}:3306/{{ db_name }}
+        --spring.datasource.username={{ db_user }}
+        --spring.datasource.password={{ db_password }}
+        > {{ java_app_dir }}/app.log 2>&1 &

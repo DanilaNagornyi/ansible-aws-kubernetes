@@ -1,0 +1,23 @@
+aws_region: "ap-southeast-2"
+key_name: "your-key-name"
+instance_type: "t3.micro"
+ami_id: "ami-xxxxxxxxxxxxxxxxx"
+
+vpc_cidr: "10.0.0.0/16"
+public_subnet_cidr: "10.0.1.0/24"
+private_subnet_cidr: "10.0.2.0/24"
+
+vpc_name: "ansible-vpc"
+
+ansible_server_name: "ansible-control-plane"
+web_server_name: "web-server"
+db_server_name: "db-server"
+
+ansible_user: "ubuntu"
+
+java_app_dir: "/opt/java-app"
+java_app_jar: "java-app.jar"
+
+db_name: "appdb"
+db_user: "appuser"
+db_password: "app-password"
