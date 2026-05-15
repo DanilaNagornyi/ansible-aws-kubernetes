@@ -1,0 +1,17 @@
+[app_server]
+YOUR_SERVER_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_rsa.pem
+
+[nexus]
+localhost ansible_connection=local
+
+[jenkins]
+YOUR_SERVER_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_rsa.pem
+
+[ansible_control]
+ANSIBLE_SERVER_PUBLIC_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_rsa.pem
+
+[web]
+WEB_PUBLIC_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_rsa.pem
+
+[database]
+DB_PRIVATE_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_rsa.pem

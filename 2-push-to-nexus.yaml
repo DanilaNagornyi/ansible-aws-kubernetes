@@ -1,0 +1,23 @@
+---
+- name: Build and push Java artifact to Nexus
+  hosts: nexus
+  gather_facts: false
+
+  tasks:
+    - name: Build jar with Gradle
+      command: ./gradlew clean build
+      args:
+        chdir: "{{ project_dir }}"
+
+    - name: Upload jar artifact to Nexus
+      uri:
+        url: "{{ nexus_url }}/repository/{{ nexus_repository }}/{{ group_id | replace('.', '/') }}/{{ artifact_id }}/{{ version }}/{{ jar_name }}"
+        method: PUT
+        user: "{{ nexus_username }}"
+        password: "{{ nexus_password }}"
+        force_basic_auth: true
+        src: "{{ jar_path }}"
+        status_code:
+          - 200
+          - 201
+          - 204

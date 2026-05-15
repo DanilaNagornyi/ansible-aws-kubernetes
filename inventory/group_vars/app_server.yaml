@@ -1,0 +1,10 @@
+linux_user: danila
+
+app_name: java-app
+app_dir: "/opt/{{ app_name }}"
+
+project_dir: "/Users/danielnagorniy/Developer/DevOps/15_Ansible/ansible-exercises"
+jar_name: "bootcamp-java-project-1.0-SNAPSHOT.jar"
+jar_path: "{{ project_dir }}/build/libs/{{ jar_name }}"
+
+java_process_pattern: "{{ jar_name }}"

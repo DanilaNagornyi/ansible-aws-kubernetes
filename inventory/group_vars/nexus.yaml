@@ -1,0 +1,14 @@
+project_dir: "/Users/danielnagorniy/Developer/DevOps/15_Ansible/ansible-exercises"
+
+jar_name: "bootcamp-java-project-1.0-SNAPSHOT.jar"
+jar_path: "{{ project_dir }}/build/libs/{{ jar_name }}"
+
+nexus_url: "http://YOUR_NEXUS_IP:8081"
+nexus_repository: "maven-snapshots"
+
+nexus_username: "admin"
+nexus_password: "YOUR_NEXUS_PASSWORD"
+
+group_id: "com.example"
+artifact_id: "java-app"
+version: "1.0-SNAPSHOT"

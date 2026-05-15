@@ -1,0 +1,62 @@
+---
+- name: Build Java artifact locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - inventory/group_vars/app_server.yaml
+
+  tasks:
+    - name: Build jar with Gradle
+      command: ./gradlew clean build
+      args:
+        chdir: "{{ project_dir }}"
+
+- name: Deploy Java artifact to remote server
+  hosts: app_server
+  become: true
+
+  tasks:
+    - name: Make sure acl is installed
+      apt:
+        name: acl
+        state: present
+        update_cache: true
+
+    - name: Create Linux user for application
+      user:
+        name: "{{ linux_user }}"
+        shell: /bin/bash
+        create_home: true
+
+    - name: Stop old Java application if running
+      shell: "pkill -f '{{ java_process_pattern }}' || true"
+      changed_when: false
+
+    - name: Remove old jar file
+      file:
+        path: "{{ app_dir }}/{{ jar_name }}"
+        state: absent
+
+    - name: Create application directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ linux_user }}"
+        group: "{{ linux_user }}"
+        mode: "0755"
+
+    - name: Copy new jar artifact
+      copy:
+        src: "{{ jar_path }}"
+        dest: "{{ app_dir }}/{{ jar_name }}"
+        owner: "{{ linux_user }}"
+        group: "{{ linux_user }}"
+        mode: "0755"
+
+    - name: Start Java application
+      become_user: "{{ linux_user }}"
+      shell: "nohup java -jar {{ app_dir }}/{{ jar_name }} > {{ app_dir }}/app.log 2>&1 &"
+      args:
+        chdir: "{{ app_dir }}"
