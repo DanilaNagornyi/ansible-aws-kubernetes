@@ -1,0 +1,8 @@
+kube_namespace: java-mysql-app
+
+mysql_release_name: mysql
+mysql_chart_name: bitnami/mysql
+mysql_chart_repo_name: bitnami
+mysql_chart_repo_url: https://charts.bitnami.com/bitnami
+
+mysql_values_file: values/mysql-values.yaml

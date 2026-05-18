@@ -1,0 +1,71 @@
+---
+- name: Deploy Java and MySQL application to Kubernetes
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - vars/main.yaml
+
+  tasks:
+    - name: Create namespace
+      kubernetes.core.k8s:
+        name: "{{ kube_namespace }}"
+        api_version: v1
+        kind: Namespace
+        state: present
+
+    - name: Add ingress-nginx Helm repository
+      kubernetes.core.helm_repository:
+        name: ingress-nginx
+        repo_url: https://kubernetes.github.io/ingress-nginx
+
+    - name: Install nginx ingress controller
+      kubernetes.core.helm:
+        name: ingress-nginx
+        chart_ref: ingress-nginx/ingress-nginx
+        release_namespace: ingress-nginx
+        create_namespace: true
+        state: present
+
+    - name: Deploy MySQL Secret
+      kubernetes.core.k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: k8s/mysql-secret.yaml
+
+    - name: Deploy MySQL ConfigMap
+      kubernetes.core.k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: k8s/mysql-configmap.yaml
+
+    - name: Deploy MySQL Deployment
+      kubernetes.core.k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: k8s/mysql-deployment.yaml
+
+    - name: Deploy MySQL Service
+      kubernetes.core.k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: k8s/mysql-service.yaml
+
+    - name: Deploy Java Deployment
+      kubernetes.core.k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: k8s/java-deployment.yaml
+
+    - name: Deploy Java Service
+      kubernetes.core.k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: k8s/java-service.yaml
+
+    - name: Deploy Java Ingress
+      kubernetes.core.k8s:
+        state: present
+        namespace: "{{ kube_namespace }}"
+        src: k8s/java-ingress.yaml

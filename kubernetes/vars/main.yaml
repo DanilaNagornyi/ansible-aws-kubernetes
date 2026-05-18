@@ -1,0 +1,11 @@
+kube_namespace: java-mysql-app
+
+app_name: java-app
+app_image: artnagornyi/demo-app:java-mysql-app-1.0
+app_port: 8080
+
+mysql_name: mysql
+mysql_database: appdb
+mysql_user: appuser
+mysql_password: app-password
+mysql_root_password: root-password
